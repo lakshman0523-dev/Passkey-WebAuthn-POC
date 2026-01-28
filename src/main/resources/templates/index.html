@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" th:href="@{/favicon.png}" href="/favicon.png" />
+    <title>WebAuthn Passkey Demo</title>
+
+    <!-- Scripts -->
+    <script th:src="@{/js/Passkey_Register.js}" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+
+    <style>
+        :root {
+            color-scheme: light dark;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            background: #f9fafc;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background: #2f4f90;
+            color: #fff;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2rem;
+        }
+
+        header p {
+            margin: 0.5rem 0 0;
+            font-size: 1.1rem;
+        }
+
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        section {
+            margin-bottom: 2rem;
+        }
+
+        h3 {
+            margin-top: 0;
+            color: #2f4f90;
+            font-size: 1.25rem;
+        }
+
+        .row {
+            margin: 1rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        button {
+            padding: 0.75rem 1.25rem;
+            border: none;
+            border-radius: 6px;
+            background: #2f4f90;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        button:hover {
+            background: #1e3565;
+            transform: translateY(-2px);
+        }
+
+        code, pre {
+            background: rgba(127, 127, 127, 0.08);
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-family: Consolas, monospace;
+        }
+
+		html, body {
+		    height: 100%;          /* full height */
+		    margin: 0;
+		    display: flex;
+		    flex-direction: column;
+		}
+
+		main {
+		    flex: 1;               /* take up remaining space */
+		}
+
+		footer {
+		    text-align: center;
+		    padding: 1rem;
+		    font-size: 0.9rem;
+		    color: #666;
+		    border-top: 1px solid #ddd;
+		    margin-top: auto;      /* pushes footer to bottom */
+		}
+
+
+        /* ===== Toast Alerts (top-center) ===== */
+        #alerts {
+            position: fixed;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 380px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .toast {
+            background: #ffaa2b;
+            color: #fff;
+            padding: 0.6rem 0.75rem;
+            border-radius: 8px;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, .25);
+            font-size: 0.95rem;
+        }
+
+        .toast-success { background: #107c10; }
+        .toast-error { background: #be002e; }
+        .toast-info { background: #ffaa2b; }
+
+        /* ===== Confirm Modal ===== */
+        #confirm-modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        .confirm-dialog {
+            background: #fff;
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+            min-width: 300px;
+            max-width: 480px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+            font-size: 0.95rem;
+        }
+
+        .confirm-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .confirm-message {
+            margin-bottom: 1rem;
+        }
+
+        .confirm-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 0.75rem;
+        }
+
+        .btn-cancel, .btn-ok {
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-cancel {
+            border: 1px solid #c0c4cc;
+            background: #e8edf3;
+            color: #333;
+        }
+
+        .btn-ok {
+            background: #0078d4;
+            color: #fff;
+        }
+
+        /* Responsive tweaks */
+        @media (max-width: 600px) {
+            main { padding: 1rem; }
+            header h1 { font-size: 1.5rem; }
+            .row { flex-direction: column; }
+        }
+		
+		header {
+		    background: #2f4f90;
+		    color: #fff;
+		    padding: 1.5rem;
+		    position: relative;   /* allow absolute positioning inside */
+		    text-align: center;
+		}
+
+		header h1 {
+		    margin: 0;
+		    font-size: 2rem;
+		}
+
+		.logout-form {
+		    position: absolute;
+		    top: 1rem;
+		    right: 1rem;
+		    margin: 0;
+		}
+
+		.logout-btn {
+		    padding: 0.5rem 1rem;
+		    border: none;
+		    border-radius: 6px;
+		    background: #be002e;   /* consistent but distinct color */
+		    color: #fff;
+		    font-weight: 600;
+		    cursor: pointer;
+		    transition: background 0.2s ease, transform 0.2s ease;
+		}
+
+		.logout-btn:hover {
+		    background: #8a001f;
+		    transform: translateY(-2px);
+		}
+
+    </style>
+</head>
+<body>
+    <header>
+        <!--<h1>Passkey WebAuthn</h1>-->
+		<h1>🔑 Passkey WebAuthn </h1>
+        <!--<p>Registration and Login Flows</p>-->
+		<!--<p>Logged in as: <span th:text="${username}"></span></p>-->
+		<!--<form th:action="@{/logout}" method="post" class="logout-form">
+		       <button type="submit" class="logout-btn">Logout</button>
+		<p th:text="'Logged in as: ' + ${username}" 
+			       style="margin-top:0.5rem; font-size:0.9rem; color:#eee; text-align:right;"></p>
+
+		</form>-->
+		<div class="logout-form">
+		        <span th:text="'Logged in as: ' + ${username}" 
+		              style="margin-right:1rem; font-weight:500;"></span>
+		        <form th:action="@{/logout}" method="post" style="display:inline;">
+		            <button type="submit" class="logout-btn">Signout</button>
+		        </form>
+		    </div>
+
+    </header>
+
+    <main>
+        <!-- QR Section -->
+        <section id="qr-section" hidden aria-hidden="true">
+            <div style="font-weight:600;margin-bottom:0.5rem;">Scan to enroll from another device</div>
+            <img id="qr-img" alt="Passkey enrollment QR" style="display:none;" />
+            <div id="qr-error" style="color:#be002e;" role="alert"></div>
+        </section>
+
+        <!-- Overview -->
+        <!--<section>
+            <h3>Overview</h3>
+            <ol>
+                <li>Private key is generated and stored securely by the authenticator (device or platform).</li>
+                <li>Public key is sent to the server during registration.</li>
+                <li>During login, the authenticator signs a challenge with the private key — which never leaves the device.</li>
+            </ol>
+        </section>-->
+		
+		<section class="passkey-overview">
+		  <h3>Overview</h3>
+
+		  <!-- Registration Flow -->
+		  <h4>Register Flow</h4>
+		  <ol>
+		    <li>User clicks “Register with Passkey” → browser calls 
+		        <code>navigator.credentials.create()</code> with server‑provided options 
+		        (challenge, relying party ID, user information, authenticator selection).</li>
+		    <li>The authenticator (Secure Enclave, TPM, or hardware key) generates a unique cryptographic key pair.</li>
+		    <li>The <em>private key</em> is securely stored inside the authenticator and bound to the domain.</li>
+		    <li>The <em>public key</em>, along with attestation data, is returned to the browser.</li>
+		    <li>The browser sends the public key to the server → server verifies attestation and associates it with the user’s account.</li>
+		  </ol>
+
+		  <!-- Login Flow -->
+		  <h4>Login Flow</h4>
+		  <ol>
+		    <li>User clicks “Login with Passkey.”</li>
+		    <li>The server generates a fresh random challenge (nonce) and sends it to the browser.</li>
+		    <li>The browser calls <code>navigator.credentials.get()</code>, passing the challenge to the authenticator.</li>
+		    <li>The authenticator signs the challenge using the private key stored securely on the device.</li>
+		    <li>The signed challenge, along with the credential ID, is returned to the browser.</li>
+		    <li>The browser forwards the signed response to the server.</li>
+		    <li>The server verifies the signature using the stored public key.</li>
+		    <li>If the verification succeeds, the user is authenticated successfully without needing a password.</li>
+		  </ol>
+		</section>
+
+        <!-- Action Buttons -->
+        <div class="row">
+            <button id="btn-register-passkey">Register Passkey</button>
+            <button id="btn-login-passkey" style="display:none;">Login with Passkey</button>
+        </div>
+    </main>
+
+    <footer>
+        WebAuthn Passkey Demo • Secure Authentication Showcase
+    </footer>
+</body>
+</html>

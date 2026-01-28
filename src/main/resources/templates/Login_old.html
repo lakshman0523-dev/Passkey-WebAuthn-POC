@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; }
+    .error { color: red; }
+    .success { color: green; }
+    form { max-width: 300px; margin: auto; display: flex; flex-direction: column; }
+    label { margin-top: 10px; }
+    button { margin-top: 20px; padding: 8px; }
+  </style>
+</head>
+<body>
+  <h2>Sign in</h2>
+
+  <!-- Error message if login fails -->
+  <div th:if="${param.error}" class="error">
+    Invalid username or password.
+  </div>
+
+  <!-- Success message after logout -->
+  <div th:if="${param.logout}" class="success">
+    You have been logged out successfully.
+  </div>
+
+  <!-- Login form -->
+  <form th:action="@{/login}" method="post">
+    <!-- CSRF token -->
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" autocomplete="username" required />
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required />
+
+    <button type="submit">Login</button>
+  </form>
+</body>
+</html>
